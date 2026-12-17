@@ -1,0 +1,17 @@
+name: eval-gate
+on: [push, pull_request]
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - run: pip install -r requirements.txt
+      - run: python -m pytest -q
+      # Fails on any critical case, or below 85% overall. Needs no model and no secrets.
+      - run: python -m eval.run_eval --gate
+      # Not gated: reported so the no-model coverage gap stays visible.
+      - run: python -m eval.run_eval --cases holdout.csv
+      - run: python -m eval.run_eval --cases holdout2.csv
+      # TODO before any prompt or model change can be trusted: the same gate against a live model.

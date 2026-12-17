@@ -1,0 +1,16 @@
+10 requests | p50 436 ms | max 3476 ms | tokens in/out 843/65 | span errors {'UpstreamTimeout': 4}
+73038f2a17a8 CUST-2000 answer                 410ms  get_account_state(400ms) > classify(2ms) > verify(7ms)
+0c63edb1194f CUST-2003 decline_with_reason    419ms  get_account_state(400ms) > classify(0ms) > verify(18ms)
+ccdd16fe633b CUST-2002 raise_request         1019ms  get_account_state!(400ms) > get_account_state(400ms) > classify(0ms) > raise_service_request(0ms) > verify(17ms)
+2fb494602ffa CUST-2007 answer                 420ms  get_account_state(400ms) > classify(0ms) > retrieve(10ms) > verify(9ms)
+e1327919e2c8 CUST-2009 refuse                3476ms  get_account_state(400ms) > classify(0ms) > retrieve(9ms) > llm(1978ms) > retrieve(8ms) > llm(1072ms) > raise_service_request(0ms) > verify(7ms)
+6a094d009af6 CUST-2003 refuse                 407ms  get_account_state(400ms) > classify(0ms) > verify(7ms)
+c552331be895 CUST-2004 answer                 436ms  get_account_state(400ms) > classify(0ms) > retrieve(18ms) > verify(18ms)
+fabb4f1a7af2 CUST-2001 decline_with_reason    407ms  get_account_state(400ms) > classify(0ms) > verify(7ms)
+26102743ea45 CUST-2000 raise_request         2299ms  get_account_state(400ms) > classify(0ms) > retrieve(10ms) > llm(1879ms) > raise_service_request(0ms) > verify(9ms)
+d9991c5098e0 CUST-2000 degraded              1818ms  get_account_state!(400ms) > get_account_state!(400ms) > get_account_state!(400ms) > classify(0ms) > raise_service_request(0ms) > verify(17ms)
+
+Full trace of the request with the most work:
+{"trace_id": "e1327919e2c8", "ts": "2026-12-17T13:07:21+0530", "customer_id": "CUST-2009", "question": "Can I get travel insurance added to my card?", "spans": [{"name": "get_account_state", "attempt": 1, "ms": 400.1}, {"name": "classify", "by": "model", "ms": 0.3}, {"name": "retrieve", "mode": "bm25+embedding", "hits": ["POL-FEE-007/Fees and Charges Schedule 0.00", "POL-CRD-001/1. Eligibility: A cardholder m 0.00", "POL-SVC-006/Service Request Routing: Reque 0.00", "POL-PRD-010/Classic Card 0.00"], "ms": 9.4}, {"name": "llm", "model": "qwen2.5:3b", "prompt": "understand.v2@5420115a", "tokens_in": 219, "tokens_out": 26, "ms": 1978.0}, {"name": "retrieve", "mode": "bm25+embedding", "hits": ["POL-SVC-005/Transaction Dispute Handling:  0.00", "POL-SVC-005/Transaction Dispute Handling:  0.00", "POL-CRD-001/3. Mandatory declines: A reque 0.00", "POL-SVC-005/Transaction Dispute Handling:  0.00"], "ms": 8.0}, {"name": "llm", "model": "qwen2.5:3b", "prompt": "answer.v1@a086d171", "tokens_in": 405, "tokens_out": 15, "ms": 1072.3}, {"name": "raise_service_request", "queue": "GENERAL", "ms": 0.0}, {"name": "verify", "ms": 6.9}], "tokens_in": 624, "tokens_out": 41, "behaviour": "refuse", "intents": ["policy_question"], "corpus": "1c83ae715211", "prompts": ["understand.v2@5420115a", "answer.v1@a086d171"], "ms": 3475.6}
+
+100 requests on 20 threads: 4.2s = 24 req/s, bounded by the 400 ms account call

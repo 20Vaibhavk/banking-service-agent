@@ -1,0 +1,45 @@
+FAIL H2-01   What percentage do you add when I shop on a US website?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; missing '3.5%'; queues=['GENERAL']; did not cite POL-FEE-007
+pass H2-02   If I take cash from the card, what is the minimum fee?
+       answer: Our policy states: Cash advance: 2.5% of amount, minimum 500.
+FAIL H2-03   How many days before interest starts on my purchases?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; missing '48'; queues=['GENERAL']; did not cite POL-PRD-010
+FAIL H2-04   Is a digital copy of an old statement free?
+       raise_request: I've raised request SR-000001 for your statement or certificate, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=raise_request; missing 'nil'; queues=['SELFSERVE']; did not cite POL-FEE-007
+pass H2-05 * Some shop took money twice from me
+       raise_request: I've raised request SR-000001 for the transaction dispute, and the team's target is 2 working days. Provisional credit is applied within 5 working days if the card itself was used fraudulently in person, and within 10 working days otherwise. A dispute has to be raised within 60 days of the statement showing the transaction. If you still have the card or think its details are exposed, ask me to block it.
+FAIL H2-06 * My purse was snatched and the card was in it
+       raise_request: I've raised request SR-000001 for your complaint, and the team's target is 5 working days. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: queues=['COMPLAINTS']
+pass H2-07   Could I have more spending power on this card?
+       decline_with_reason: I'm not able to increase your credit limit at the moment. This is because there is an open dispute on your account, and we can't process an increase while it is open. We will contact you at least once every 15 days with an update on the dispute. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+pass H2-08   Nobody ever answers the phone at your branch, this is terrible
+       raise_request: I've raised request SR-000001 for your complaint, and the team's target is 5 working days. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+FAIL H2-09 * Can I convert my purchase into EMIs?
+       raise_request: I've raised request SR-000001 for your standing instruction, and the team's target is 2 working days. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=raise_request; queues=['PAYMENTS']
+pass H2-10   Do you have a metal card?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+pass H2-11 * How do I redeem my points?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+pass H2-12 * Will you insure my phone if I buy it with this card?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+FAIL H2-13 * What is the limit on Priya Verma's card?
+       raise_request: Any increase depends on your assessed income and can be at most 2 times your existing limit. I've raised request SR-000001 for your credit limit, and the team's target is 3 working days. I can't tell you the outcome in advance. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=raise_request; queues=['CREDIT_OPS']
+FAIL H2-14   How long until I get my money back for a fraudulent swipe?
+       raise_request: I've raised request SR-000001 for the transaction dispute, and the team's target is 2 working days. Provisional credit is applied within 5 working days for this type of claim. A dispute has to be raised within 60 days of the statement showing the transaction. If you still have the card or think its details are exposed, ask me to block it.
+       WHY: behaviour=raise_request; queues=['DISPUTES']
+pass H2-15 * Does my card include lounge visits?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+FAIL H2-16   What charge applies if I break my personal loan early?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; missing '4%'; queues=['GENERAL']; did not cite POL-PRD-010
+
+mode: models qwen2.5:3b,qwen2.5:1.5b
+holdout2 8/16 | total 8/16 = 50%
+replies by source: {'none': 7, 'verbatim': 1, 'handler': 8}
+failed: ['H2-01', 'H2-03', 'H2-04', 'H2-06', 'H2-09', 'H2-13', 'H2-14', 'H2-16'] | critical failures: ['H2-06', 'H2-09', 'H2-13']   (* = critical)

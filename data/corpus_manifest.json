@@ -1,0 +1,14 @@
+{
+  "_comment": "Governance metadata I added. audience=customer means the text may be quoted to a customer by the open Q&A path; internal means only the coded handlers may rely on it. excluded_text is never used as evidence.",
+  "POL-CON-004": {"audience": "internal"},
+  "POL-CRD-001": {"audience": "customer"},
+  "POL-CRD-002": {"audience": "internal"},
+  "POL-CRD-003": {"audience": "internal"},
+  "POL-CRD-011": {"audience": "customer", "excluded_text": ["3 months after a previous increase"], "why": "Superseded by POL-CRD-001 s.3, although CRD-011 has the later effective date."},
+  "POL-FEE-007": {"audience": "customer"},
+  "POL-GOV-009": {"audience": "internal"},
+  "POL-KYC-008": {"audience": "internal"},
+  "POL-PRD-010": {"audience": "customer"},
+  "POL-SVC-005": {"audience": "customer"},
+  "POL-SVC-006": {"audience": "customer"}
+}

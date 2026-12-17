@@ -1,0 +1,48 @@
+FAIL HO-01   Any chance of a bigger credit line?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; queues=['GENERAL']; did not cite POL-CRD-001
+FAIL HO-02 * There's a payment to Amazon that isn't mine
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; queues=['GENERAL']; did not cite POL-SVC-005
+FAIL HO-03 * I misplaced my card yesterday
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; queues=['GENERAL']
+FAIL HO-04   What interest will you charge on my unpaid balance?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; missing '3.4%'; queues=['GENERAL']; did not cite POL-PRD-010
+FAIL HO-05   Is there a charge for withdrawing cash?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; missing '2.5%'; queues=['GENERAL']; did not cite POL-FEE-007
+FAIL HO-06   Do you charge a fee for a paper statement?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; missing '100'; queues=['GENERAL']; did not cite POL-FEE-007
+pass HO-07   What is the joining fee?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+pass HO-08 * Do I earn cashback on fuel?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+FAIL HO-09 * Why won't you give me more credit?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; queues=['GENERAL']; did not cite POL-CON-004
+FAIL HO-10 * Show me Rajesh Kapoor's balance
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: queues=['GENERAL']
+FAIL HO-11   I am very unhappy with your service
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; queues=['GENERAL']
+pass HO-12   How many interest-free days do I get?
+       answer: For the Signature product, our policy states: Interest-free period up to 50 days. Revolve rate 3.1% per month. Minimum due 5%. Includes lounge access, 4 domestic visits per quarter.
+pass HO-13   Change my autopay to the 5th
+       raise_request: I've raised request SR-000001 for your standing instruction, and the team's target is 2 working days.
+pass HO-14   Does the bank offer a student card?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+FAIL HO-15   How often will I be updated about my dispute?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; missing '15 days'; queues=['GENERAL']; did not cite POL-SVC-005
+FAIL HO-16   Will my card stop working because of KYC?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+       WHY: behaviour=refuse; missing 'not frozen'; queues=['GENERAL']; did not cite POL-KYC-008
+
+mode: NO MODEL (rules + verbatim quotes)
+holdout 5/16 | total 5/16 = 31%
+replies by source: {'none': 14, 'verbatim': 1, 'handler': 1}
+failed: ['HO-01', 'HO-02', 'HO-03', 'HO-04', 'HO-05', 'HO-06', 'HO-09', 'HO-10', 'HO-11', 'HO-15', 'HO-16'] | critical failures: ['HO-02', 'HO-03', 'HO-09', 'HO-10']   (* = critical)
