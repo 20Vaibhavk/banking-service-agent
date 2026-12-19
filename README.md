@@ -12,6 +12,40 @@ python -m pytest -q && python demo.py                                           
 
 With a model (any OpenAI-compatible server, e.g. Ollama): `LLM_BASE_URL=http://localhost:11434/v1 LLM_MODELS=qwen2.5:3b,qwen2.5:1.5b EMBED_MODEL=all-minilm LLM_TIMEOUT_S=120`, then the same commands.
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Q[Customer message] --> A["get_account_state<br/>(3 tries)"]
+    A --> C{"Rules classify<br/>(override, urgent card,<br/>score, actions)"}
+    C -- matched --> H["Policy handlers<br/>policy.py: limits, fees,<br/>disputes, scores"]
+    C -- no match --> R["Hybrid retrieval<br/>BM25 + vectors"]
+    R -- every word known --> V[Verbatim quote]
+    R -- otherwise --> M["Model: primary, then fallback<br/>(optional)"]
+    M -- fails checks --> X[Refuse + GENERAL request]
+    H --> S["raise_service_request<br/>(when routing)"]
+    H & V & M & S --> G{"Citation gate<br/>verify.py"}
+    G -- pass --> OUT[Structured reply]
+    G -- fail --> X
+    OUT & X --> T[(Trace: spans, latency,<br/>tokens, errors)]
+```
+
+| Component | File | Job |
+| --- | --- | --- |
+| Orchestration | `bankagent/agent.py` | Classify, call tools, run the handler, assemble the reply |
+| Logic | `bankagent/policy.py` | Policy rules in code, each tied to the exact sentence it implements |
+| Tools | `bankagent/tools.py` | The two supplied tools, contracts unchanged |
+| Retrieval | `bankagent/retrieval.py` | Corpus loading, quarantine of unapproved text, BM25 + vector search |
+| Verification | `bankagent/verify.py` | Response schema, citation and leak checks |
+| Model client | `bankagent/llm.py` | OpenAI-compatible client with fallback chain; versioned prompts in `prompts/` |
+| Tracing | `bankagent/trace.py` | One JSON line per request |
+
+**Execution flow:** fetch the account (a timeout is retried; after 3 failures the reply says so honestly) → classify with rules → a policy handler, or retrieval for open questions → raise a service request when a person must act → verify every sentence → reply, or fail closed to a refusal → write the trace.
+
+**Tool design.** `get_account_state` is called once per request by code, never by a model, and only with the signed-in customer's ID. `raise_service_request` is called only by handlers, with a queue chosen in code from POL-SVC-006. It is not retried, because the contract has no idempotency key; the same message within 10 minutes reuses the first request. The customer is told a request exists only if the tool returned one.
+
+**Key design decisions.** Code makes every decision and the model only interprets wording, so no model output can approve anything. Every customer-facing sentence needs a citation checked in code, or must be one of a fixed list of fact-free notices. Unapproved documents and instruction-like text are excluded when the corpus loads. Conflicting policies are settled in code (POL-CRD-001 over POL-CRD-011). Trade-offs and limitations are in sections 2 and 4 below; deploy and scale reasoning is in [docs/PANEL_NOTES.md](docs/PANEL_NOTES.md).
+
 ## 1. What I built
 Code decides; a model only interprets wording the rules don't recognise. Rules classify the message, and limit, fee, dispute and score questions go to handlers that apply policy in code, each rule tied to the exact sentence it implements. Other questions go through hybrid retrieval (BM25 plus vectors): a verbatim policy quote if every word is recognised, otherwise a model with a fallback model, otherwise refusal and a request to a person. Every sentence a customer sees has a citation checked in code or comes from a fixed list of fact-free notices. The agent can never approve a limit increase.
 
