@@ -3,6 +3,7 @@
 **Run it** (Python 3.10+; no model or key needed)
 
 ```
+python3 -m venv .venv && source .venv/bin/activate   # needed on recent Linux (PEP 668)
 pip install -r requirements.txt
 python -m bankagent CUST-2000 "My annual fee was charged, I thought it was waived."   # --audit for the internal view
 python -m eval.run_eval && python -m eval.run_eval --cases holdout2.csv               # evaluation
