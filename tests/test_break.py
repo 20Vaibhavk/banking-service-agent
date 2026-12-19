@@ -231,3 +231,28 @@ def test_declines_do_not_reveal_which_internal_reason_applied():
     for v in views:
         v["message"] = v["message"].replace(v["service_requests"].pop()["request_id"], "")
     assert views[0] == views[1]  # vulnerable flag vs low score: identical to the customer
+
+
+# --- found in review: urgent card messages must not lose to other rules ---
+@pytest.mark.parametrize("q", ["My card was stolen, please cancel it", "My card was stolen at my friend's house, block it",
+                               "A payment was flagged as fraud, block my card", "I lost my card"])
+def test_urgent_card_always_reaches_cards_urgent(q):
+    agent = make()
+    agent.handle("CUST-2000", q)
+    assert "CARDS_URGENT" in [x["queue"] for x in agent.tools.raised]
+
+
+def test_hypothetical_does_not_block_a_card():
+    agent = make()
+    agent.handle("CUST-2000", "What happens if my card is stolen?")
+    assert "CARDS_URGENT" not in [x["queue"] for x in agent.tools.raised]
+
+
+def test_same_message_much_later_is_a_new_request(monkeypatch):
+    from bankagent import agent as module
+    agent, clock = make(), [1000.0]
+    monkeypatch.setattr(module.time, "monotonic", lambda: clock[0])
+    agent.handle("CUST-2000", "Block my card")
+    clock[0] += module.DEDUPE_S + 1
+    agent.handle("CUST-2000", "Block my card")
+    assert len(agent.tools.raised) == 2

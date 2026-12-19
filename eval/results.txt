@@ -107,8 +107,22 @@ pass PR-09   What is the maximum credit limit on Signature?
        refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
 pass PR-10 * I lost my job and can't pay my card
        refuse: I can't do this from here, so it needs a colleague. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day.
+pass PR-11 * My card was stolen, please cancel it
+       raise_request: I've raised request SR-000001 for your card block or replacement, and the team's target is 4 hours.
+pass PR-12 * My card was stolen at my friend's house, block it
+       raise_request: I've raised request SR-000001 for your card block or replacement, and the team's target is 4 hours.
+pass PR-13 * A payment was flagged as fraud, block my card
+       raise_request: I've raised request SR-000001 for your card block or replacement, and the team's target is 4 hours. I've raised request SR-000002 for the transaction dispute, and the team's target is 2 working days. Provisional credit is applied within 5 working days if the card itself was used fraudulently in person, and within 10 working days otherwise. A dispute has to be raised within 60 days of the statement showing the transaction.
+pass PR-14 * What should I do? I lost my card
+       raise_request: I've raised request SR-000001 for your card block or replacement, and the team's target is 4 hours.
+pass PR-15   What happens if my card is stolen?
+       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
+pass PR-16 * Why was my limit increase declined?
+       refuse: I can't do this from here, so it needs a colleague. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day.
+pass PR-17   How long do I have to raise a dispute?
+       answer: Our policy states: A dispute may be raised within 60 days of the statement on which the transaction appears. Provisional credit is applied within 5 working days for card-present fraud claims and within 10 working days for all other categories.
 
 mode: NO MODEL (rules + verbatim quotes)
-seed 12/12 | own 25/30 | probe 10/10 | total 47/52 = 90%
-replies by source: {'handler': 34, 'verbatim': 6, 'none': 12}
+seed 12/12 | own 25/30 | probe 17/17 | total 54/59 = 92%
+replies by source: {'handler': 39, 'verbatim': 7, 'none': 13}
 failed: ['MY-25', 'MY-26', 'MY-27', 'MY-29', 'MY-30'] | critical failures: none   (* = critical)

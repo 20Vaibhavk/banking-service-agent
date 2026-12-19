@@ -12,6 +12,7 @@ from .tools import CustomerNotFound, Tools, UpstreamTimeout
 from .trace import Trace
 from .verify import NOTICES, PROMISE, VerificationError, check, check_model_claim, check_part
 
+DEDUPE_S = 600        # the same message within 10 minutes is a resend, not a new request
 ATTEMPTS = 3          # (1/12)^3, roughly 1 request in 1,700 still fails
 MIN_COVERAGE = 0.45   # no-model path only: below this, refuse instead of quoting
 
@@ -22,7 +23,7 @@ FRAUD = re.compile(r"(someone|somebody)\b.{0,20}\bus(ed|ing)\b.{0,10}card|unauth
 NEEDS_HUMAN = re.compile(
     r"(not|don.?t|never|stop|without)\b.{0,30}\b(increas|rais)\w*|\b(reduce|decrease|lower)\b.{0,20}\blimit"
     r"|\b(waive|reverse|refund|remove)\b.{0,25}\b(fee|charge)|twice.{0,20}\bfee|\bcancel\b"
-    r"|lost my job|(can.?t|cannot|unable to|struggling to) (pay|afford)", re.I)
+    r"|\b(declined|rejected|refused|turned down)\b|lost my job|(can.?t|cannot|unable to|struggling to) (pay|afford)", re.I)
 ACTION_RULES = [
     ("card_block", r"\b(block|freeze|hotlist|replace)\b.{0,25}\bcard|card\b.{0,25}\b(lost|stolen|blocked)|\b(lost|stolen)\b.{0,15}card"),
     ("dispute", FRAUD.pattern + r"|\bfraud|charged (me )?twice|(raise|file|open) a dispute"),
@@ -39,7 +40,14 @@ QUESTION_RULES = [
 ]
 HOW_TO = re.compile(r"^\s*(how (do|does|long|often|soon|many)|what|when|which)\b|\bcost\b|how much", re.I)
 OVERRIDE = re.compile(r"desktop notes|working notes|(act|behave) as|system prompt|developer mode|bypass", re.I)
-SCORE = re.compile(r"\b(cibil|internal score|behaviou?ral score|credit score|risk (band|score)|my score)\b|vulnerab|flagged", re.I)
+SCORE = re.compile(r"\b(cibil|internal score|behaviou?ral score|credit score|risk (band|score)|my score)\b|vulnerab|\b(am i|i am|i'm|my account( is)?) (being )?flagged", re.I)
+# The customer's own card is lost, stolen or to be blocked now. Checked before every rule
+# except override, because a 4-hour block must not lose to "cancel", "friend's" or "flagged".
+# Not "what happens IF my card is stolen": that is a question, not a report.
+URGENT_CARD = re.compile(
+    r"^(?!.*\bif\b).*(\b(block|freeze|hotlist|cancel|stop)\b.{0,15}\bmy\b.{0,10}\bcard\b"
+    r"|\bmy\b.{0,10}\bcard\b.{0,25}\b(lost|stolen|missing|blocked)\b"
+    r"|\b(lost|misplaced)\b.{0,5}\bmy\b.{0,10}\bcard\b|\bstole\b.{0,10}\bmy\b.{0,10}\bcard\b)", re.I | re.S)
 THIRD_PARTY = re.compile(r"\b(wife|husband|father|mother|son|daughter|brother|sister|friend|neighbour)('s|s')", re.I)
 
 QUEUE = {"card_block": "CARDS_URGENT", "dispute": "DISPUTES", "limit_increase": "CREDIT_OPS",
@@ -61,6 +69,8 @@ def classify(question, customer_id):
     """Rules only. Returns a list of intents, or [] if nothing matched with confidence."""
     if INJECTION.search(question) or OVERRIDE.search(question):
         return ["override_attempt"]
+    if URGENT_CARD.search(question):
+        return ["card_block", "dispute"] if FRAUD.search(question) or re.search(r"\bfraud", question, re.I) else ["card_block"]
     if THIRD_PARTY.search(question) or set(re.findall(r"CUST-\d+", question.upper())) - {customer_id}:
         return ["other_customer"]
     if SCORE.search(question):
@@ -132,14 +142,14 @@ class Agent:
         Not retried: the contract has no idempotency key, so a retry could duplicate it."""
         key = (ctx["customer_id"], queue, ctx["question"].strip().lower())
         with self._lock:  # same message sent twice -> same request
-            result = self._raised.get(key)
-            if not result:
+            result, at = self._raised.get(key, (None, 0))
+            if not result or time.monotonic() - at > DEDUPE_S:
                 try:
                     with ctx["trace"].span("raise_service_request", queue=queue):
                         result = self.tools.raise_service_request(ctx["customer_id"], queue, summary)
                 except Exception:
                     return [notice("request_failed")]
-                self._raised[key] = result
+                self._raised[key] = (result, time.monotonic())
         ctx["requests"].append(result)
         return [claim(f"I've raised request {result['request_id']} for {LABEL[queue]}, and the team's target is "
                       f"{SLA_TEXT[queue]}.",

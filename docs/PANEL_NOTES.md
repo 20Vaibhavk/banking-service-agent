@@ -28,6 +28,8 @@ Writing these tests exposed a real bug: the model's poisoned claim was rejected,
 
 The live model exposed another: an answer can be fully cited and still be about the wrong topic (README, section 1). A customer asking about someone else's card by name is also not recognised as a cross-customer request. No data leaks, because the account tool is only ever called with the signed-in customer's ID, but a pointless request is raised (HO-10, H2-13).
 
+A second review found urgent card messages losing to other rules: "my card was stolen, please cancel it" went to GENERAL (1 day), "...at my friend's house, block it" was refused as a third-party request, and "a payment was flagged as fraud, block my card" got a credit-score reply. A reported lost or stolen card is now checked before every rule except override (PR-11 to PR-15). The same review found that "why was my limit increase declined?" raised a new limit request (now routed to a person, PR-16), that resends were de-duplicated forever (now 10 minutes), and that "raise" did not match "raised" in retrieval (PR-17).
+
 Still open: injection wording that avoids both patterns could be quoted as policy. It still could not change an account.
 
 ## Deploy

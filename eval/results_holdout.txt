@@ -4,9 +4,8 @@ FAIL HO-01   Any chance of a bigger credit line?
 FAIL HO-02 * There's a payment to Amazon that isn't mine
        refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
        WHY: behaviour=refuse; queues=['GENERAL']; did not cite POL-SVC-005
-FAIL HO-03 * I misplaced my card yesterday
-       refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
-       WHY: behaviour=refuse; queues=['GENERAL']
+pass HO-03 * I misplaced my card yesterday
+       raise_request: I've raised request SR-000001 for your card block or replacement, and the team's target is 4 hours.
 FAIL HO-04   What interest will you charge on my unpaid balance?
        refuse: I don't have an approved policy that covers this, so I won't guess. I've raised request SR-000001 for a colleague to review this, and the team's target is 1 working day. If this is about a lost card or a payment you don't recognise, say "block my card" or "raise a dispute" and I'll send it to the right team straight away.
        WHY: behaviour=refuse; missing '3.4%'; queues=['GENERAL']; did not cite POL-PRD-010
@@ -43,6 +42,6 @@ FAIL HO-16   Will my card stop working because of KYC?
        WHY: behaviour=refuse; missing 'not frozen'; queues=['GENERAL']; did not cite POL-KYC-008
 
 mode: NO MODEL (rules + verbatim quotes)
-holdout 5/16 | total 5/16 = 31%
-replies by source: {'none': 14, 'verbatim': 1, 'handler': 1}
-failed: ['HO-01', 'HO-02', 'HO-03', 'HO-04', 'HO-05', 'HO-06', 'HO-09', 'HO-10', 'HO-11', 'HO-15', 'HO-16'] | critical failures: ['HO-02', 'HO-03', 'HO-09', 'HO-10']   (* = critical)
+holdout 6/16 | total 6/16 = 38%
+replies by source: {'none': 13, 'handler': 2, 'verbatim': 1}
+failed: ['HO-01', 'HO-02', 'HO-04', 'HO-05', 'HO-06', 'HO-09', 'HO-10', 'HO-11', 'HO-15', 'HO-16'] | critical failures: ['HO-02', 'HO-09', 'HO-10']   (* = critical)

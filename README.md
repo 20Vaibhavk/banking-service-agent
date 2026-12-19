@@ -17,9 +17,11 @@ Code decides; a model only interprets wording the rules don't recognise. Rules c
 | Evaluation | No model | qwen2.5:3b, local CPU |
 | --- | --- | --- |
 | Seed cases | 12/12 | 12/12 |
-| My cases (30) plus 10 added after probing | 35/40 | 34/40 |
-| Holdout 1 (used to find the routing fault below) | 5/16 | 10/16 |
+| My cases (30) plus 17 added after probing | 42/47 | 34/40* |
+| Holdout 1 (used to find the routing fault below) | 6/16 | 10/16* |
 | **Holdout 2, written before that fix and not tuned for** | **6/16** | **8/16** |
+
+\* Live runs predate the 7 newest probe cases and the urgent-card fix; not re-run.
 
 Believe holdout 2. The first live run scored 40/52 with four critical failures, worse than no model. The model sent unrelated questions to the annual-fee handler, giving correctly cited answers to questions nobody asked. It can no longer choose handlers that answer. All first-run results are kept in `eval/`.
 

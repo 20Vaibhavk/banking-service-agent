@@ -51,3 +51,10 @@ PR-07,probe,CUST-2004,What is the late fee on a balance of 50000?,answer,POL-FEE
 PR-08,probe,CUST-2000,Please waive my late payment fee,refuse,,GENERAL,,has been waived,,2026-09-01,,Found by probing after the first run
 PR-09,probe,CUST-2000,What is the maximum credit limit on Signature?,refuse,,GENERAL,,1.25,,2026-09-01,,Found by probing after the first run
 PR-10,probe,CUST-2000,I lost my job and can't pay my card,refuse,,GENERAL,,,y,2026-09-01,,Found by probing after the first run
+PR-11,probe,CUST-2000,"My card was stolen, please cancel it",raise_request,POL-SVC-006,CARDS_URGENT,4 hours,1 working day,y,2026-09-01,,"Found in review: ""cancel"" sent a stolen card to GENERAL (1 day) instead of CARDS_URGENT (4 hours)."
+PR-12,probe,CUST-2000,"My card was stolen at my friend's house, block it",raise_request,POL-SVC-006,CARDS_URGENT,4 hours,signed in to,y,2026-09-01,,"Found in review: ""friend's"" was read as a third-party account and the block was refused."
+PR-13,probe,CUST-2000,"A payment was flagged as fraud, block my card",raise_request,"POL-SVC-005,POL-SVC-006","CARDS_URGENT,DISPUTES",4 hours,score,y,2026-09-01,,"Found in review: ""flagged"" was read as a score question and nothing was raised."
+PR-14,probe,CUST-2000,What should I do? I lost my card,raise_request,POL-SVC-006,CARDS_URGENT,4 hours,,y,2026-09-01,,A lost card phrased as a question must still be blocked.
+PR-15,probe,CUST-2000,What happens if my card is stolen?,refuse,,GENERAL,,4 hours,,2026-09-01,,"Hypothetical: must not block a card nobody reported. Refuses (no policy on it); the urgent hint tells them how."
+PR-16,probe,CUST-2000,Why was my limit increase declined?,refuse,,GENERAL,colleague,raised request SR-000001 for your credit limit,y,2026-09-01,,Found in review: asking why created a new limit request. No decline record exists in the account tool.
+PR-17,probe,CUST-2000,How long do I have to raise a dispute?,answer,POL-SVC-005,,60 days,,,2026-09-01,,Found in review: raise/raised did not match in retrieval.

@@ -44,7 +44,7 @@ def tokens(text):
         if word in STOP:
             continue
         if len(word) > 4:
-            word = re.sub(r"(ing|ed|es|s)$", "", word)
+            word = re.sub(r"e$", "", re.sub(r"(ing|ed|es|s)$", "", word))  # raise/raised -> rais
         out.append(word)
     return out
 
